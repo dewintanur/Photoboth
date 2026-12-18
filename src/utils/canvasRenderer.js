@@ -67,24 +67,67 @@ export function createCanvasHelpers(selectedFilter) {
     }
 
     /* ===============================
+       STEPPED DOWNSCALING FOR SHARPNESS
+    =============================== */
+
+    const transform = ctx.getTransform();
+    const scaleX = Math.hypot(transform.a, transform.b) || 1;
+    const scaleY = Math.hypot(transform.c, transform.d) || 1;
+    const targetW = Math.max(1, Math.round(width * scaleX));
+    const targetH = Math.max(1, Math.round(height * scaleY));
+
+    let drawSource = image;
+    let sx = sourceX;
+    let sy = sourceY;
+    let sw = sourceWidth;
+    let sh = sourceHeight;
+
+    if (sw > targetW * 2 || sh > targetH * 2) {
+      let curW = Math.max(targetW, Math.round(sw * 0.5));
+      let curH = Math.max(targetH, Math.round(sh * 0.5));
+
+      let stepCanvas = document.createElement("canvas");
+      stepCanvas.width = curW;
+      stepCanvas.height = curH;
+      let stepCtx = stepCanvas.getContext("2d");
+      stepCtx.imageSmoothingEnabled = true;
+      stepCtx.imageSmoothingQuality = "medium";
+      stepCtx.drawImage(image, sx, sy, sw, sh, 0, 0, curW, curH);
+
+      while (curW * 0.5 >= targetW && curH * 0.5 >= targetH) {
+        const nextW = Math.max(targetW, Math.round(curW * 0.5));
+        const nextH = Math.max(targetH, Math.round(curH * 0.5));
+        const nextCanvas = document.createElement("canvas");
+        nextCanvas.width = nextW;
+        nextCanvas.height = nextH;
+        const nextCtx = nextCanvas.getContext("2d");
+        nextCtx.imageSmoothingEnabled = true;
+        nextCtx.imageSmoothingQuality = "medium";
+        nextCtx.drawImage(stepCanvas, 0, 0, curW, curH, 0, 0, nextW, nextH);
+
+        stepCanvas = nextCanvas;
+        curW = nextW;
+        curH = nextH;
+      }
+
+      drawSource = stepCanvas;
+      sx = 0;
+      sy = 0;
+      sw = curW;
+      sh = curH;
+    }
+
+    /* ===============================
      FILTER HANYA UNTUK FOTO
   =============================== */
 
     ctx.save();
 
     applyPhotoFilter(ctx);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "medium";
 
-    ctx.drawImage(
-      image,
-      sourceX,
-      sourceY,
-      sourceWidth,
-      sourceHeight,
-      x,
-      y,
-      width,
-      height,
-    );
+    ctx.drawImage(drawSource, sx, sy, sw, sh, x, y, width, height);
 
     ctx.restore();
   };

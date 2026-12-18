@@ -39,13 +39,28 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
         throw new Error(`Frame ${selectedFrame.id} belum punya config.`);
       }
 
+      const EXPORT_SCALE = 4;
+      const MAX_CANVAS_AREA = 24_000_000;
+      const baseArea = config.width * config.height;
+      const scale = Math.min(
+        EXPORT_SCALE,
+        Math.max(
+          1,
+          Math.floor(Math.sqrt(MAX_CANVAS_AREA / baseArea) * 10) / 10,
+        ),
+      );
+
       /* =========================================
          CANVAS SIZE
       ========================================= */
 
-      canvas.width = config.width;
+      canvas.width = Math.round(config.width * scale);
 
-      canvas.height = config.height;
+      canvas.height = Math.round(config.height * scale);
+
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
 
       /* =========================================
          LOAD FRAME
@@ -65,7 +80,7 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
          CLEAR CANVAS
       ========================================= */
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, config.width, config.height);
 
       /* =================================================
          FRAME 14 - BLOOMING
@@ -91,7 +106,7 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
         return;
       }
       if (selectedFrame.id === 21) {
-        ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(frame, 0, 0, config.width, config.height);
 
         renderRibbonStamps(ctx, loadedPhotos);
 
@@ -141,7 +156,7 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
          FRAME NORMAL
       ================================================= */
 
-      ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(frame, 0, 0, config.width, config.height);
 
       loadedPhotos.forEach((photo, index) => {
         const slot = config.slots?.[index];
