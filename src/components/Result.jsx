@@ -18,6 +18,7 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
     renderScrapbook,
     renderCafeMemories,
     drawDenimStar,
+    renderInstagramCute,
   } = createCanvasHelpers(selectedFilter);
 
   const createResult = async () => {
@@ -88,6 +89,18 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
 
       if (selectedFrame.id === 14) {
         renderBlooming(ctx, loadedPhotos);
+
+        setReady(true);
+
+        return;
+      }
+
+      /* =================================================
+         FRAME 32 - IG CUTE POST
+      ================================================= */
+
+      if (selectedFrame.id === 32) {
+        renderInstagramCute(ctx, loadedPhotos);
 
         setReady(true);
 

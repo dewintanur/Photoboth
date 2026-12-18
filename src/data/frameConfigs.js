@@ -572,6 +572,18 @@ const frameConfigs = {
   ],
 },
 
+// FRAME 32 - STUDIO 4-CUT (4:5 IG)
+32: {
+  width: 1080,
+  height: 1350,
+  slots: [
+    { x: 72, y: 132, width: 458, height: 516 },
+    { x: 550, y: 132, width: 458, height: 516 },
+    { x: 72, y: 668, width: 458, height: 516 },
+    { x: 550, y: 668, width: 458, height: 516 },
+  ],
+},
+
 };
 
 export default frameConfigs;

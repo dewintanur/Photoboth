@@ -197,6 +197,13 @@ const frames = [
     preview: "/frames/frame31-preview.png",
     photoCount: 1,
   },
+  {
+    id: 32,
+    name: "Studio 4-Cut",
+    image: "/frames/frame32-preview.svg",
+    preview: "/frames/frame32-preview.svg",
+    photoCount: 4,
+  },
 ];
 
 export default frames;

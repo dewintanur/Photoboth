@@ -828,6 +828,93 @@ const drawDenimStar = (ctx, starImage) => {
   });
 };
 
+  /* ==========================================
+     FRAME 32 - STUDIO 4-CUT (4:5 IG)
+  ========================================== */
 
-  return { loadImage, drawCover, renderBlooming, renderEnvelope, renderRibbonStamps, renderPhotoTray, renderScrapbook, renderCafeMemories, drawDenimStar };
+  const renderInstagramCute = (ctx, loadedPhotos) => {
+    if (!loadedPhotos || loadedPhotos.length < 4) {
+      throw new Error("Frame 32 membutuhkan 4 foto.");
+    }
+
+    const W = 1080;
+    const H = 1350;
+
+    const roundRectPath = (x, y, w, h, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    };
+
+    // 1. Warm studio cream background
+    ctx.fillStyle = "#F5F0E8";
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle hairline border
+    ctx.save();
+    ctx.strokeStyle = "rgba(30, 27, 24, 0.16)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(44, 44, 992, 1262);
+    ctx.restore();
+
+    // 2. Top editorial header
+    ctx.save();
+    ctx.fillStyle = "#1E1B18";
+    ctx.font = "700 18px 'DM Sans', Arial, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("S N A P B O O T H", 72, 102);
+
+    ctx.fillStyle = "#7A7269";
+    ctx.font = "600 16px 'DM Sans', Arial, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText("4:5  /  EDITION 32", 1008, 102);
+    ctx.restore();
+
+    // 3. 2x2 Clean Photo Grid
+    const slots = [
+      { x: 72, y: 132, width: 458, height: 516 },
+      { x: 550, y: 132, width: 458, height: 516 },
+      { x: 72, y: 668, width: 458, height: 516 },
+      { x: 550, y: 668, width: 458, height: 516 },
+    ];
+
+    slots.forEach((slot, index) => {
+      const photo = loadedPhotos[index];
+      if (!photo) return;
+
+      ctx.save();
+      roundRectPath(slot.x, slot.y, slot.width, slot.height, 8);
+      ctx.clip();
+      drawCover(ctx, photo, slot.x, slot.y, slot.width, slot.height);
+      ctx.restore();
+    });
+
+    // 4. Bottom studio footer
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(84, 1248, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#A9493C";
+    ctx.fill();
+
+    ctx.fillStyle = "#1E1B18";
+    ctx.font = "italic 28px 'Playfair Display', Georgia, serif";
+    ctx.textAlign = "left";
+    ctx.fillText("little moments, framed.", 106, 1256);
+
+    ctx.fillStyle = "#7A7269";
+    ctx.font = "600 16px 'DM Sans', Arial, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText("01 · 02 · 03 · 04", 1008, 1255);
+    ctx.restore();
+  };
+
+  return { loadImage, drawCover, renderBlooming, renderEnvelope, renderRibbonStamps, renderPhotoTray, renderScrapbook, renderCafeMemories, drawDenimStar, renderInstagramCute };
 }
