@@ -584,6 +584,37 @@ const frameConfigs = {
   ],
 },
 
+// FRAME 33 - FLORESCA GRID (1 FOTO SPLIT)
+33: {
+  width: 1080,
+  height: 1350,
+  slots: [
+    { x: 97, y: 233, width: 886, height: 884 },
+  ],
+},
+
+// FRAME 34 - TODAY'S LOOK (2 FOTO)
+34: {
+  width: 1080,
+  height: 1350,
+  slots: [
+    { x: 0, y: 0, width: 1080, height: 675 },
+    { x: 353, y: 891, width: 374, height: 243 },
+  ],
+},
+
+// FRAME 35 - PHOTO DUMP (4 FOTO)
+35: {
+  width: 1080,
+  height: 1350,
+  slots: [
+    { x: 318, y: 211, width: 444, height: 219 },
+    { x: 318, y: 447, width: 444, height: 219 },
+    { x: 318, y: 684, width: 444, height: 219 },
+    { x: 318, y: 920, width: 444, height: 219 },
+  ],
+},
+
 };
 
 export default frameConfigs;

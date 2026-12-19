@@ -832,7 +832,7 @@ const drawDenimStar = (ctx, starImage) => {
      FRAME 32 - STUDIO 4-CUT (4:5 IG)
   ========================================== */
 
-  const renderInstagramCute = (ctx, loadedPhotos) => {
+  const renderInstagramCute = (ctx, loadedPhotos, customTexts = {}) => {
     if (!loadedPhotos || loadedPhotos.length < 4) {
       throw new Error("Frame 32 membutuhkan 4 foto.");
     }
@@ -907,7 +907,11 @@ const drawDenimStar = (ctx, starImage) => {
     ctx.fillStyle = "#1E1B18";
     ctx.font = "italic 28px 'Playfair Display', Georgia, serif";
     ctx.textAlign = "left";
-    ctx.fillText("little moments, framed.", 106, 1256);
+    ctx.fillText(
+      customTexts?.caption ?? "little moments, framed.",
+      106,
+      1256,
+    );
 
     ctx.fillStyle = "#7A7269";
     ctx.font = "600 16px 'DM Sans', Arial, sans-serif";
@@ -916,5 +920,167 @@ const drawDenimStar = (ctx, starImage) => {
     ctx.restore();
   };
 
-  return { loadImage, drawCover, renderBlooming, renderEnvelope, renderRibbonStamps, renderPhotoTray, renderScrapbook, renderCafeMemories, drawDenimStar, renderInstagramCute };
+  const drawWrappedText = (ctx, text, x, centerY, maxWidth, lineHeight, align) => {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return;
+
+    const lines = [];
+    let current = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const test = `${current} ${words[i]}`;
+      if (ctx.measureText(test).width <= maxWidth) {
+        current = test;
+      } else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
+
+    const totalH = lines.length * lineHeight;
+    const startY = centerY - totalH / 2 + lineHeight * 0.78;
+    ctx.textAlign = align;
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, x, startY + idx * lineHeight);
+    });
+  };
+
+  /* ==========================================
+     FRAME 33 - FLORESCA GRID (1 FOTO SPLIT 7 TILE)
+  ========================================== */
+
+  const renderFlorescaGrid = (ctx, frame, loadedPhotos, customTexts = {}) => {
+    if (!loadedPhotos || loadedPhotos.length < 1) {
+      throw new Error("Frame 33 membutuhkan 1 foto.");
+    }
+
+    ctx.drawImage(frame, 0, 0, 1080, 1350);
+
+    const tiles = [
+      { x: 97, y: 233, width: 286, height: 286 },
+      { x: 397, y: 233, width: 286, height: 286 },
+      { x: 97, y: 532, width: 286, height: 286 },
+      { x: 397, y: 532, width: 286, height: 286 },
+      { x: 697, y: 532, width: 286, height: 286 },
+      { x: 397, y: 831, width: 286, height: 286 },
+      { x: 697, y: 831, width: 286, height: 286 },
+    ];
+
+    ctx.save();
+    ctx.beginPath();
+    tiles.forEach((t) => {
+      ctx.rect(t.x, t.y, t.width, t.height);
+    });
+    ctx.clip();
+
+    drawCover(ctx, loadedPhotos[0], 97, 233, 886, 884);
+    ctx.restore();
+
+    const defaultTop = "Floresça no seu tempo.";
+    const defaultBottom = "Há beleza em cada recomeço.";
+    const topText = customTexts?.topText ?? defaultTop;
+    const bottomText = customTexts?.bottomText ?? defaultBottom;
+
+    if (topText !== defaultTop) {
+      ctx.drawImage(frame, 97, 20, 286, 190, 697, 233, 286, 150);
+      ctx.drawImage(frame, 397, 20, 286, 190, 697, 376, 286, 143);
+      ctx.save();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 32px 'DM Sans', Arial, sans-serif";
+      drawWrappedText(ctx, topText, 756, 376, 210, 36, "left");
+      ctx.restore();
+    }
+
+    if (bottomText !== defaultBottom) {
+      ctx.drawImage(frame, 697, 20, 286, 190, 97, 831, 286, 150);
+      ctx.drawImage(frame, 97, 1140, 286, 190, 97, 974, 286, 143);
+      ctx.save();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 32px 'DM Sans', Arial, sans-serif";
+      drawWrappedText(ctx, bottomText, 340, 974, 210, 36, "right");
+      ctx.restore();
+    }
+  };
+
+  /* ==========================================
+     FRAME 34 - TODAY'S LOOK (2 FOTO)
+  ========================================== */
+
+  const renderTodaysLook = (ctx, frame, loadedPhotos, customTexts = {}) => {
+    if (!loadedPhotos || loadedPhotos.length < 2) {
+      throw new Error("Frame 34 membutuhkan 2 foto.");
+    }
+
+    ctx.drawImage(frame, 0, 0, 1080, 1350);
+
+    drawCover(ctx, loadedPhotos[0], 0, 0, 1080, 675);
+    drawCover(ctx, loadedPhotos[1], 353, 891, 374, 243);
+
+    const label = String(customTexts?.label ?? "today's look").trim();
+    if (label) {
+      ctx.save();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.25)";
+      ctx.shadowBlur = 8;
+      ctx.font = "400 32px 'DM Sans', Arial, sans-serif";
+      ctx.textAlign = "right";
+
+      const words = label.split(/\s+/);
+      if (words.length >= 2 && label.length > 10) {
+        const mid = Math.ceil(words.length / 2);
+        ctx.fillText(words.slice(0, mid).join(" "), 972, 606);
+        ctx.fillText(words.slice(mid).join(" "), 972, 640);
+      } else {
+        ctx.fillText(label, 972, 636);
+      }
+      ctx.restore();
+    }
+  };
+
+  /* ==========================================
+     FRAME 35 - PHOTO DUMP (4 FOTO)
+  ========================================== */
+
+  const renderPhotoDump = (
+    ctx,
+    frame,
+    loadedPhotos,
+    slots,
+    customTexts = {},
+  ) => {
+    ctx.drawImage(frame, 0, 0, 1080, 1350);
+
+    loadedPhotos.forEach((photo, index) => {
+      const slot = slots?.[index];
+      if (!slot) return;
+      drawCover(ctx, photo, slot.x, slot.y, slot.width, slot.height);
+    });
+
+    const defaultLeft = "(photo dump)";
+    const defaultRight = "(from Dec.)";
+    const leftText = customTexts?.leftText ?? defaultLeft;
+    const rightText = customTexts?.rightText ?? defaultRight;
+
+    if (leftText !== defaultLeft) {
+      ctx.drawImage(frame, 40, 220, 250, 110, 40, 620, 250, 110);
+      ctx.save();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "400 26px 'DM Sans', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(leftText, 172, 682);
+      ctx.restore();
+    }
+
+    if (rightText !== defaultRight) {
+      ctx.drawImage(frame, 790, 220, 250, 110, 790, 620, 250, 110);
+      ctx.save();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "400 26px 'DM Sans', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(rightText, 908, 682);
+      ctx.restore();
+    }
+  };
+
+  return { loadImage, drawCover, renderBlooming, renderEnvelope, renderRibbonStamps, renderPhotoTray, renderScrapbook, renderCafeMemories, drawDenimStar, renderInstagramCute, renderFlorescaGrid, renderTodaysLook, renderPhotoDump };
 }

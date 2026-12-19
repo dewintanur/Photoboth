@@ -237,17 +237,26 @@ a {
 }
 
 .start-area {
+  position: sticky;
+  bottom: 18px;
+  z-index: 20;
+
   display: flex;
 
   align-items: center;
   justify-content: space-between;
 
-  gap: 30px;
+  gap: 24px;
 
   margin-top: 35px;
-  padding-top: 25px;
+  padding: 14px 16px 14px 24px;
 
-  border-top: 1px solid #d6cec4;
+  border: 1px solid #d6cec4;
+  border-radius: 999px;
+
+  background: rgba(243, 238, 230, 0.92);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 36px rgba(24, 24, 22, 0.12);
 }
 
 .start-area p {
@@ -1027,6 +1036,47 @@ a {
   background: #d3cbc1;
 }
 
+.text-editor-section {
+  margin-bottom: 20px;
+}
+
+.text-editor-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.text-editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.text-editor-field span {
+  color: #625d57;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.text-editor-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cfc6bb;
+  border-radius: 10px;
+  background: #faf7f2;
+  color: #181816;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.text-editor-input:focus {
+  border-color: #a9493c;
+  background: #ffffff;
+}
+
 .download-main {
   display: flex;
 
@@ -1119,9 +1169,12 @@ a {
   }
 
   .start-area {
+    bottom: 12px;
     flex-direction: column;
-
     align-items: stretch;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 20px;
   }
 
   .primary-button {
@@ -1274,7 +1327,48 @@ a {
     font-size: 24px;
   }
 
-  .download-main {
+  .text-editor-section {
+  margin-bottom: 20px;
+}
+
+.text-editor-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.text-editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.text-editor-field span {
+  color: #625d57;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.text-editor-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cfc6bb;
+  border-radius: 10px;
+  background: #faf7f2;
+  color: #181816;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.text-editor-input:focus {
+  border-color: #a9493c;
+  background: #ffffff;
+}
+
+.download-main {
     margin-top: 5px;
   }
 

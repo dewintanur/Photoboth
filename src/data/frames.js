@@ -204,6 +204,24 @@ const frames = [
     preview: "/frames/frame32-preview.svg",
     photoCount: 4,
   },
+  {
+    id: 33,
+    name: "Floresça Grid",
+    image: "/frames/frame33.png",
+    photoCount: 1,
+  },
+  {
+    id: 34,
+    name: "Today's Look",
+    image: "/frames/frame34.png",
+    photoCount: 2,
+  },
+  {
+    id: 35,
+    name: "Photo Dump",
+    image: "/frames/frame35.png",
+    photoCount: 4,
+  },
 ];
 
 export default frames;

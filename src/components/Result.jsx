@@ -2,11 +2,69 @@ import { useEffect, useRef, useState } from "react";
 import frameConfigs from "../data/frameConfigs";
 import { createCanvasHelpers } from "../utils/canvasRenderer";
 
+const FRAME_TEXT_FIELDS = {
+  32: [
+    {
+      key: "caption",
+      label: "Caption",
+      defaultValue: "little moments, framed.",
+      placeholder: "Tulis caption...",
+    },
+  ],
+  33: [
+    {
+      key: "topText",
+      label: "Teks kanan atas",
+      defaultValue: "Floresça no seu tempo.",
+      placeholder: "Teks kanan atas...",
+    },
+    {
+      key: "bottomText",
+      label: "Teks kiri bawah",
+      defaultValue: "Há beleza em cada recomeço.",
+      placeholder: "Teks kiri bawah...",
+    },
+  ],
+  34: [
+    {
+      key: "label",
+      label: "Teks kanan",
+      defaultValue: "today's look",
+      placeholder: "Tulis teks...",
+    },
+  ],
+  35: [
+    {
+      key: "leftText",
+      label: "Teks kiri",
+      defaultValue: "(photo dump)",
+      placeholder: "(photo dump)",
+    },
+    {
+      key: "rightText",
+      label: "Teks kanan",
+      defaultValue: "(from Dec.)",
+      placeholder: "(from Dec.)",
+    },
+  ],
+};
+
+const getDefaultTexts = (frameId) => {
+  const fields = FRAME_TEXT_FIELDS[frameId] || [];
+  return fields.reduce((acc, field) => {
+    acc[field.key] = field.defaultValue;
+    return acc;
+  }, {});
+};
+
 function Result({ selectedFrame, photos, onRetake, onHome }) {
   const canvasRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("original");
+  const [customTexts, setCustomTexts] = useState(() =>
+    getDefaultTexts(selectedFrame?.id),
+  );
 
   const {
     loadImage,
@@ -19,6 +77,9 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
     renderCafeMemories,
     drawDenimStar,
     renderInstagramCute,
+    renderFlorescaGrid,
+    renderTodaysLook,
+    renderPhotoDump,
   } = createCanvasHelpers(selectedFilter);
 
   const createResult = async () => {
@@ -40,8 +101,11 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
         throw new Error(`Frame ${selectedFrame.id} belum punya config.`);
       }
 
+      const isIOS =
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const EXPORT_SCALE = 4;
-      const MAX_CANVAS_AREA = 24_000_000;
+      const MAX_CANVAS_AREA = isIOS ? 15_500_000 : 24_000_000;
       const baseArea = config.width * config.height;
       const scale = Math.min(
         EXPORT_SCALE,
@@ -100,7 +164,31 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
       ================================================= */
 
       if (selectedFrame.id === 32) {
-        renderInstagramCute(ctx, loadedPhotos);
+        renderInstagramCute(ctx, loadedPhotos, customTexts);
+
+        setReady(true);
+
+        return;
+      }
+
+      if (selectedFrame.id === 33) {
+        renderFlorescaGrid(ctx, frame, loadedPhotos, customTexts);
+
+        setReady(true);
+
+        return;
+      }
+
+      if (selectedFrame.id === 34) {
+        renderTodaysLook(ctx, frame, loadedPhotos, customTexts);
+
+        setReady(true);
+
+        return;
+      }
+
+      if (selectedFrame.id === 35) {
+        renderPhotoDump(ctx, frame, loadedPhotos, config.slots, customTexts);
 
         setReady(true);
 
@@ -196,12 +284,20 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
   ===================================================== */
 
   useEffect(() => {
+    setCustomTexts(getDefaultTexts(selectedFrame?.id));
+  }, [selectedFrame?.id]);
+
+  useEffect(() => {
     if (!selectedFrame || !photos?.length) {
       return;
     }
 
-    createResult();
-  }, [selectedFrame, photos, selectedFilter]);
+    const timer = setTimeout(() => {
+      createResult();
+    }, 120);
+
+    return () => clearTimeout(timer);
+  }, [selectedFrame, photos, selectedFilter, customTexts]);
   /* =====================================================
      DOWNLOAD
   ===================================================== */
@@ -225,9 +321,18 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
 
         link.href = url;
 
-        link.download = `snapbooth-${selectedFrame.name
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const timePart = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+        const frameSlug = selectedFrame.name
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
           .toLowerCase()
-          .replaceAll(" ", "-")}-${Date.now()}.png`;
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+
+        link.download = `snapbooth-${frameSlug}-${datePart}_${timePart}.png`;
 
         document.body.appendChild(link);
 
@@ -389,6 +494,37 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
                 </button>
               </div>
             </div>
+            {/* =============================================
+                CUSTOM TEXT (IF SUPPORTED)
+            ============================================= */}
+
+            {FRAME_TEXT_FIELDS[selectedFrame?.id] && (
+              <div className="text-editor-section">
+                <span className="filter-label">FRAME TEXT</span>
+
+                <div className="text-editor-fields">
+                  {FRAME_TEXT_FIELDS[selectedFrame.id].map((field) => (
+                    <label key={field.key} className="text-editor-field">
+                      <span>{field.label}</span>
+                      <input
+                        type="text"
+                        className="text-editor-input"
+                        value={customTexts[field.key] ?? ""}
+                        placeholder={field.placeholder}
+                        maxLength={48}
+                        onChange={(e) =>
+                          setCustomTexts((prev) => ({
+                            ...prev,
+                            [field.key]: e.target.value,
+                          }))
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* DOWNLOAD */}
 
             <button
