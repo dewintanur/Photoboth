@@ -57,6 +57,8 @@ const getDefaultTexts = (frameId) => {
   }, {});
 };
 
+const DEFAULT_ADJUSTMENT = { x: 0, y: 0, zoom: 1 };
+
 function Result({ selectedFrame, photos, onRetake, onHome }) {
   const canvasRef = useRef(null);
   const [ready, setReady] = useState(false);
@@ -65,6 +67,10 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
   const [customTexts, setCustomTexts] = useState(() =>
     getDefaultTexts(selectedFrame?.id),
   );
+  const [adjustments, setAdjustments] = useState(() =>
+    photos.map(() => ({ ...DEFAULT_ADJUSTMENT })),
+  );
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
   const {
     loadImage,
@@ -80,7 +86,7 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
     renderFlorescaGrid,
     renderTodaysLook,
     renderPhotoDump,
-  } = createCanvasHelpers(selectedFilter);
+  } = createCanvasHelpers(selectedFilter, adjustments);
 
   const createResult = async () => {
     try {
@@ -138,7 +144,11 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
       ========================================= */
 
       const loadedPhotos = await Promise.all(
-        photos.map((photo) => loadImage(photo)),
+        photos.map(async (photo, index) => {
+          const img = await loadImage(photo);
+          img._photoIndex = index;
+          return img;
+        }),
       );
 
       /* =========================================
@@ -147,127 +157,46 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
 
       ctx.clearRect(0, 0, config.width, config.height);
 
-      /* =================================================
-         FRAME 14 - BLOOMING
-      ================================================= */
-
       if (selectedFrame.id === 14) {
         renderBlooming(ctx, loadedPhotos);
-
-        setReady(true);
-
-        return;
-      }
-
-      /* =================================================
-         FRAME 32 - IG CUTE POST
-      ================================================= */
-
-      if (selectedFrame.id === 32) {
+      } else if (selectedFrame.id === 32) {
         renderInstagramCute(ctx, loadedPhotos, customTexts);
-
-        setReady(true);
-
-        return;
-      }
-
-      if (selectedFrame.id === 33) {
+      } else if (selectedFrame.id === 33) {
         renderFlorescaGrid(ctx, frame, loadedPhotos, customTexts);
-
-        setReady(true);
-
-        return;
-      }
-
-      if (selectedFrame.id === 34) {
+      } else if (selectedFrame.id === 34) {
         renderTodaysLook(ctx, frame, loadedPhotos, customTexts);
-
-        setReady(true);
-
-        return;
-      }
-
-      if (selectedFrame.id === 35) {
+      } else if (selectedFrame.id === 35) {
         renderPhotoDump(ctx, frame, loadedPhotos, config.slots, customTexts);
-
-        setReady(true);
-
-        return;
-      }
-
-      /* =================================================
-         FRAME 15 & 16 - ENVELOPE
-      ================================================= */
-
-      if (selectedFrame.id === 15 || selectedFrame.id === 16) {
+      } else if (selectedFrame.id === 15 || selectedFrame.id === 16) {
         renderEnvelope(ctx, frame, loadedPhotos);
-
-        setReady(true);
-
-        return;
-      }
-      if (selectedFrame.id === 21) {
+      } else if (selectedFrame.id === 21) {
         ctx.drawImage(frame, 0, 0, config.width, config.height);
-
         renderRibbonStamps(ctx, loadedPhotos);
-
-        setReady(true);
-        return;
-      }
-
-      if (selectedFrame.id === 27) {
+      } else if (selectedFrame.id === 27) {
         renderPhotoTray(ctx, frame, loadedPhotos);
-
-        setReady(true);
-        return;
-      }
-
-      // ==========================================
-      // FRAME 28 - SCRAPBOOK
-      // ==========================================
-      if (selectedFrame.id === 28) {
-        renderScrapbook(ctx, frame, loadedPhotos, config.slots);
-
-        setReady(true);
-        return;
-      }
-
-      /* =========================================
-   FRAME 29 - CAFE MEMORIES
-========================================= */
-
-      if (selectedFrame.id === 29) {
+      } else if (selectedFrame.id === 28) {
+        await renderScrapbook(ctx, frame, loadedPhotos, config.slots);
+      } else if (selectedFrame.id === 29) {
         await renderCafeMemories(ctx, frame, loadedPhotos, config.slots);
-
-        setReady(true);
-        return;
-      }
-
-      if (Number(selectedFrame.id) === 31) {
-        const starImage = new Image();
-
-        starImage.onload = () => {
-          drawDenimStar(ctx, starImage);
-        };
-
-        starImage.src = "/frames/bintang31.png";
-      }
-
-      /* =================================================
-         FRAME NORMAL
-      ================================================= */
-
-      ctx.drawImage(frame, 0, 0, config.width, config.height);
-
-      loadedPhotos.forEach((photo, index) => {
-        const slot = config.slots?.[index];
-
-        if (!slot) {
-          return;
+      } else {
+        if (Number(selectedFrame.id) === 31) {
+          const starImage = new Image();
+          starImage.onload = () => {
+            drawDenimStar(ctx, starImage);
+          };
+          starImage.src = "/frames/bintang31.png";
         }
 
-        drawCover(ctx, photo, slot.x, slot.y, slot.width, slot.height);
-      });
+        ctx.drawImage(frame, 0, 0, config.width, config.height);
+
+        loadedPhotos.forEach((photo, index) => {
+          const slot = config.slots?.[index];
+          if (!slot) {
+            return;
+          }
+          drawCover(ctx, photo, slot.x, slot.y, slot.width, slot.height);
+        });
+      }
 
       setReady(true);
     } catch (err) {
@@ -288,16 +217,21 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
   }, [selectedFrame?.id]);
 
   useEffect(() => {
+    setAdjustments(photos.map(() => ({ ...DEFAULT_ADJUSTMENT })));
+    setActivePhotoIndex(0);
+  }, [photos, selectedFrame?.id]);
+
+  useEffect(() => {
     if (!selectedFrame || !photos?.length) {
       return;
     }
 
     const timer = setTimeout(() => {
       createResult();
-    }, 120);
+    }, 80);
 
     return () => clearTimeout(timer);
-  }, [selectedFrame, photos, selectedFilter, customTexts]);
+  }, [selectedFrame, photos, selectedFilter, customTexts, adjustments]);
   /* =====================================================
      DOWNLOAD
   ===================================================== */
@@ -524,6 +458,117 @@ function Result({ selectedFrame, photos, onRetake, onHome }) {
                 </div>
               </div>
             )}
+
+            {/* =============================================
+                ADJUST PHOTO POSITION & ZOOM
+            ============================================= */}
+
+            <div className="adjust-section">
+              <div className="adjust-header">
+                <span className="filter-label">ADJUST PHOTO</span>
+                <button
+                  type="button"
+                  className="adjust-reset"
+                  onClick={() =>
+                    setAdjustments((prev) =>
+                      prev.map((item, idx) =>
+                        idx === activePhotoIndex
+                          ? { ...DEFAULT_ADJUSTMENT }
+                          : item,
+                      ),
+                    )
+                  }
+                >
+                  ↻ Reset
+                </button>
+              </div>
+
+              {photos.length > 1 && (
+                <div className="adjust-photo-tabs">
+                  {photos.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      className={`adjust-tab ${
+                        activePhotoIndex === idx ? "active" : ""
+                      }`}
+                      onClick={() => setActivePhotoIndex(idx)}
+                    >
+                      {String(idx + 1).padStart(2, "0")}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {(() => {
+                const current =
+                  adjustments[activePhotoIndex] || DEFAULT_ADJUSTMENT;
+                const updateField = (key, value) => {
+                  setAdjustments((prev) =>
+                    prev.map((item, idx) =>
+                      idx === activePhotoIndex
+                        ? { ...item, [key]: value }
+                        : item,
+                    ),
+                  );
+                };
+
+                return (
+                  <div className="adjust-sliders">
+                    <label className="adjust-row">
+                      <div>
+                        <span>Geser Kiri / Kanan</span>
+                        <small>{current.x}%</small>
+                      </div>
+                      <input
+                        type="range"
+                        min="-100"
+                        max="100"
+                        step="1"
+                        value={current.x}
+                        onChange={(e) =>
+                          updateField("x", Number(e.target.value))
+                        }
+                      />
+                    </label>
+
+                    <label className="adjust-row">
+                      <div>
+                        <span>Geser Atas / Bawah</span>
+                        <small>{current.y}%</small>
+                      </div>
+                      <input
+                        type="range"
+                        min="-100"
+                        max="100"
+                        step="1"
+                        value={current.y}
+                        onChange={(e) =>
+                          updateField("y", Number(e.target.value))
+                        }
+                      />
+                    </label>
+
+                    <label className="adjust-row">
+                      <div>
+                        <span>Zoom</span>
+                        <small>{current.zoom.toFixed(2)}×</small>
+                      </div>
+                      <input
+                        type="range"
+                        min="1"
+                        max="2.5"
+                        step="0.05"
+                        value={current.zoom}
+                        onChange={(e) =>
+                          updateField("zoom", Number(e.target.value))
+                        }
+                      />
+                    </label>
+                  </div>
+                );
+              })()}
+            </div>
 
             {/* DOWNLOAD */}
 

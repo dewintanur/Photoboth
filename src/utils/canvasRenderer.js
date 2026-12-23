@@ -1,4 +1,4 @@
-export function createCanvasHelpers(selectedFilter) {
+export function createCanvasHelpers(selectedFilter, photoAdjustments = []) {
   const loadImage = (src) => {
     return new Promise((resolve, reject) => {
       const image = new Image();
@@ -46,25 +46,45 @@ export function createCanvasHelpers(selectedFilter) {
 
     const slotRatio = width / height;
 
-    let sourceX = 0;
-    let sourceY = 0;
+    const adj =
+      image._photoIndex !== undefined
+        ? photoAdjustments[image._photoIndex]
+        : null;
+    const zoom = Math.max(1, Number(adj?.zoom) || 1);
+    const panX = Math.max(-100, Math.min(100, Number(adj?.x) || 0));
+    const panY = Math.max(-100, Math.min(100, Number(adj?.y) || 0));
 
-    let sourceWidth = image.width;
-    let sourceHeight = image.height;
+    let baseWidth = image.width;
+    let baseHeight = image.height;
 
     if (imageRatio > slotRatio) {
-      sourceHeight = image.height;
-
-      sourceWidth = sourceHeight * slotRatio;
-
-      sourceX = (image.width - sourceWidth) / 2;
+      baseHeight = image.height;
+      baseWidth = baseHeight * slotRatio;
     } else {
-      sourceWidth = image.width;
-
-      sourceHeight = sourceWidth / slotRatio;
-
-      sourceY = (image.height - sourceHeight) / 2;
+      baseWidth = image.width;
+      baseHeight = baseWidth / slotRatio;
     }
+
+    const sourceWidth = baseWidth / zoom;
+    const sourceHeight = baseHeight / zoom;
+
+    const maxOffsetX = Math.max(0, (image.width - sourceWidth) / 2);
+    const maxOffsetY = Math.max(0, (image.height - sourceHeight) / 2);
+
+    const sourceX = Math.max(
+      0,
+      Math.min(
+        image.width - sourceWidth,
+        maxOffsetX - (panX / 100) * maxOffsetX,
+      ),
+    );
+    const sourceY = Math.max(
+      0,
+      Math.min(
+        image.height - sourceHeight,
+        maxOffsetY - (panY / 100) * maxOffsetY,
+      ),
+    );
 
     /* ===============================
        STEPPED DOWNSCALING FOR SHARPNESS

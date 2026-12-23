@@ -1077,6 +1077,91 @@ a {
   background: #ffffff;
 }
 
+.adjust-section {
+  margin-bottom: 22px;
+}
+
+.adjust-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.adjust-header .filter-label {
+  margin: 0;
+}
+
+.adjust-reset {
+  padding: 4px 10px;
+  border: 1px solid #cfc6bb;
+  border-radius: 999px;
+  background: transparent;
+  color: #625d57;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.adjust-reset:hover {
+  border-color: #181816;
+  color: #181816;
+}
+
+.adjust-photo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.adjust-tab {
+  padding: 6px 11px;
+  border: 1px solid #cfc6bb;
+  border-radius: 999px;
+  background: #faf7f2;
+  color: #625d57;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adjust-tab.active {
+  border-color: #181816;
+  background: #181816;
+  color: #ffffff;
+}
+
+.adjust-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adjust-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.adjust-row div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #625d57;
+}
+
+.adjust-row small {
+  color: #181816;
+  font-weight: 600;
+}
+
+.adjust-row input[type="range"] {
+  width: 100%;
+  accent-color: #a9493c;
+  cursor: pointer;
+}
+
 .download-main {
   display: flex;
 
@@ -1366,6 +1451,91 @@ a {
 .text-editor-input:focus {
   border-color: #a9493c;
   background: #ffffff;
+}
+
+.adjust-section {
+  margin-bottom: 22px;
+}
+
+.adjust-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.adjust-header .filter-label {
+  margin: 0;
+}
+
+.adjust-reset {
+  padding: 4px 10px;
+  border: 1px solid #cfc6bb;
+  border-radius: 999px;
+  background: transparent;
+  color: #625d57;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.adjust-reset:hover {
+  border-color: #181816;
+  color: #181816;
+}
+
+.adjust-photo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.adjust-tab {
+  padding: 6px 11px;
+  border: 1px solid #cfc6bb;
+  border-radius: 999px;
+  background: #faf7f2;
+  color: #625d57;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adjust-tab.active {
+  border-color: #181816;
+  background: #181816;
+  color: #ffffff;
+}
+
+.adjust-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adjust-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.adjust-row div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #625d57;
+}
+
+.adjust-row small {
+  color: #181816;
+  font-weight: 600;
+}
+
+.adjust-row input[type="range"] {
+  width: 100%;
+  accent-color: #a9493c;
+  cursor: pointer;
 }
 
 .download-main {
